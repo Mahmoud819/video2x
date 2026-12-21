@@ -67,9 +67,11 @@ int main(int argc, char** argv) {
     Arguments arguments;
     video2x::processors::ProcessorConfig proc_cfg;
     video2x::encoder::EncoderConfig enc_cfg;
+    video2x::FaceReferenceConfig face_reference_cfg;
 
     // Parse command line arguments
-    int parse_ret = parse_args(argc, argv, arguments, proc_cfg, enc_cfg);
+    int parse_ret =
+        parse_args(argc, argv, arguments, proc_cfg, enc_cfg, face_reference_cfg);
 
     // Return if parsing failed
     if (parse_ret < 0) {
@@ -83,7 +85,12 @@ int main(int argc, char** argv) {
 
     // Create video processor object
     video2x::VideoProcessor video_processor = video2x::VideoProcessor(
-        proc_cfg, enc_cfg, arguments.vk_device_index, arguments.hw_device_type, arguments.benchmark
+        proc_cfg,
+        enc_cfg,
+        arguments.vk_device_index,
+        arguments.hw_device_type,
+        arguments.benchmark,
+        face_reference_cfg
     );
 
     // Create a thread for video processing

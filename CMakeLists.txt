@@ -79,6 +79,7 @@ add_library(libvideo2x
     src/conversions.cpp
     src/decoder.cpp
     src/encoder.cpp
+    src/face_reference_restorer.cpp
     src/filter_libplacebo.cpp
     src/filter_realcugan.cpp
     src/filter_realesrgan.cpp

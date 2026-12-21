@@ -20,10 +20,12 @@ VideoProcessor::VideoProcessor(
     const encoder::EncoderConfig enc_cfg,
     const uint32_t vk_device_idx,
     const AVHWDeviceType hw_device_type,
-    const bool benchmark
+    const bool benchmark,
+    const FaceReferenceConfig& face_reference_cfg
 )
     : proc_cfg_(proc_cfg),
       enc_cfg_(enc_cfg),
+      face_reference_cfg_(face_reference_cfg),
       vk_device_idx_(vk_device_idx),
       hw_device_type_(hw_device_type),
       benchmark_(benchmark) {}
@@ -108,6 +110,15 @@ int VideoProcessor::process(
     );
     if (ret < 0) {
         return handle_error(ret, "Failed to initialize encoder");
+    }
+
+    if (!face_reference_cfg_.reference_image_path.empty()) {
+        face_reference_restorer_ = std::make_unique<FaceReferenceRestorer>();
+        ret = face_reference_restorer_->init(face_reference_cfg_.reference_image_path);
+        if (ret < 0) {
+            face_reference_restorer_.reset();
+            return handle_error(ret, "Failed to initialize face reference restorer");
+        }
     }
 
     // Initialize the filter
@@ -291,6 +302,15 @@ int VideoProcessor::process_frames(
         flushed_frames.emplace_back(raw_frame, &avutils::av_frame_deleter);
     }
 
+    if (face_reference_restorer_) {
+        ret = face_reference_restorer_->flush();
+        if (ret < 0) {
+            av_strerror(ret, errbuf, sizeof(errbuf));
+            logger()->critical("Error flushing face reference restorer: {}", errbuf);
+            return ret;
+        }
+    }
+
     // Encode and write all flushed frames
     for (auto& flushed_frame : flushed_frames) {
         ret = write_frame(flushed_frame.get(), encoder);
@@ -316,6 +336,13 @@ int VideoProcessor::write_frame(AVFrame* frame, encoder::Encoder& encoder) {
     int ret = 0;
 
     if (!benchmark_) {
+        if (face_reference_restorer_ != nullptr && frame != nullptr) {
+            frame = face_reference_restorer_->process(frame);
+            if (frame == nullptr) {
+                logger()->critical("Face reference restorer returned a null frame");
+                return AVERROR_EXTERNAL;
+            }
+        }
         ret = encoder.write_frame(frame, frame_idx_.load());
         if (ret < 0) {
             av_strerror(ret, errbuf, sizeof(errbuf));

@@ -22,5 +22,6 @@ struct Arguments {
 #endif
     Arguments& arguments,
     video2x::processors::ProcessorConfig& proc_cfg,
-    video2x::encoder::EncoderConfig& enc_cfg
+    video2x::encoder::EncoderConfig& enc_cfg,
+    video2x::FaceReferenceConfig& face_reference_cfg
 );

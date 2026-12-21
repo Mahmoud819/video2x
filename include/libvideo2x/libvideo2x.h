@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <filesystem>
 #include <memory>
 
 extern "C" {
@@ -12,10 +13,15 @@ extern "C" {
 #include "avutils.h"
 #include "decoder.h"
 #include "encoder.h"
+#include "face_reference_restorer.h"
 #include "libvideo2x_export.h"
 #include "processor.h"
 
 namespace video2x {
+
+struct FaceReferenceConfig {
+    std::filesystem::path reference_image_path;
+};
 
 enum class VideoProcessorState {
     Idle,
@@ -33,7 +39,8 @@ class LIBVIDEO2X_API VideoProcessor {
         const encoder::EncoderConfig enc_cfg,
         const uint32_t vk_device_idx = 0,
         const AVHWDeviceType hw_device_type = AV_HWDEVICE_TYPE_NONE,
-        const bool benchmark = false
+        const bool benchmark = false,
+        const FaceReferenceConfig& face_reference_cfg = {}
     );
 
     virtual ~VideoProcessor() = default;
@@ -82,6 +89,8 @@ class LIBVIDEO2X_API VideoProcessor {
 
     processors::ProcessorConfig proc_cfg_;
     encoder::EncoderConfig enc_cfg_;
+    FaceReferenceConfig face_reference_cfg_;
+    std::unique_ptr<FaceReferenceRestorer> face_reference_restorer_;
     uint32_t vk_device_idx_ = 0;
     AVHWDeviceType hw_device_type_ = AV_HWDEVICE_TYPE_NONE;
     bool benchmark_ = false;

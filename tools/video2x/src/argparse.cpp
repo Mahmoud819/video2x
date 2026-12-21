@@ -60,7 +60,8 @@ int parse_args(
 #endif
     Arguments& arguments,
     video2x::processors::ProcessorConfig& proc_cfg,
-    video2x::encoder::EncoderConfig& enc_cfg
+    video2x::encoder::EncoderConfig& enc_cfg,
+    video2x::FaceReferenceConfig& face_reference_cfg
 ) {
     try {
         // clang-format off
@@ -89,6 +90,8 @@ int parse_args(
             ("benchmark,b", po::bool_switch(&arguments.benchmark),
                 "Discard processed frames and calculate average FPS; "
                 "useful for detecting encoder bottlenecks")
+            ("face-reference", PO_STR_VALUE<video2x::fsutils::StringType>(),
+                "Reference face image path")
         ;
 
         po::options_description encoder_opts("Encoder options");
@@ -274,6 +277,20 @@ int parse_args(
         } else if (!arguments.benchmark) {
             video2x::logger()->critical("Output file path is required.");
             return -1;
+        }
+
+        if (vm.count("face-reference")) {
+            face_reference_cfg.reference_image_path =
+                std::filesystem::path(vm["face-reference"].as<video2x::fsutils::StringType>());
+            if (!std::filesystem::is_regular_file(face_reference_cfg.reference_image_path) ||
+                !video2x::fsutils::file_is_readable(face_reference_cfg.reference_image_path)) {
+                video2x::logger()->critical(
+                    "Face reference image is not readable: {}",
+                    face_reference_cfg.reference_image_path.u8string()
+                );
+                face_reference_cfg.reference_image_path.clear();
+                return -1;
+            }
         }
 
         // Parse processor type
