@@ -282,8 +282,7 @@ int parse_args(
         if (vm.count("face-reference")) {
             face_reference_cfg.reference_image_path =
                 std::filesystem::path(vm["face-reference"].as<video2x::fsutils::StringType>());
-            if (!std::filesystem::is_regular_file(face_reference_cfg.reference_image_path) ||
-                !video2x::fsutils::file_is_readable(face_reference_cfg.reference_image_path)) {
+                        if (!std::filesystem::is_regular_file(face_reference_cfg.reference_image_path)) {
                 video2x::logger()->critical(
                     "Face reference image is not readable: {}",
                     face_reference_cfg.reference_image_path.u8string()
