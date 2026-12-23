@@ -98,8 +98,8 @@ jobs:
           cmake -S . -B build `
             -DVIDEO2X_USE_EXTERNAL_NCNN=OFF -DVIDEO2X_USE_EXTERNAL_SPDLOG=OFF -DVIDEO2X_USE_EXTERNAL_BOOST=OFF `
             -DBOOST_INCLUDE_LIBRARIES=program_options `
-            -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=build/video2x_install
-          cmake --build build --config Debug --parallel --target install
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=build/video2x_install
+          cmake --build build --config Release --parallel --target install
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v6
